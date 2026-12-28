@@ -1,0 +1,19 @@
+/vendor/
+composer.lock
+.phpunit.result.cache
+.phpunit.cache/
+.idea/
+.vscode/
+.DS_Store
+.slipway-cache/
+
+# Only the art the README shows is committed.
+/art/*
+!/art/banner/
+/art/banner/*
+!/art/banner/readme-banner-dark.png
+!/art/banner/readme-banner-light.png
+!/art/filament/
+/art/filament/*
+!/art/filament/widgets-dark.png
+!/art/filament/widgets-light.png
