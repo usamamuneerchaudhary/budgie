@@ -1,0 +1,41 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function getConnection(): ?string
+    {
+        return config('budgie.store.connection');
+    }
+
+    public function up(): void
+    {
+        Schema::create(config('budgie.store.table', 'budgie_breaches'), function (Blueprint $table) {
+            $table->id();
+            $table->string('kind', 32)->index();
+            $table->string('target')->index();
+            $table->json('budget');
+            $table->json('violations');
+            $table->unsignedInteger('queries')->default(0);
+            $table->unsignedInteger('duplicates')->default(0);
+            $table->float('ms')->default(0);
+            $table->unsignedInteger('http')->default(0);
+            $table->unsignedInteger('logs')->default(0);
+            $table->unsignedInteger('exceptions')->default(0);
+            $table->unsignedInteger('events')->default(0);
+            $table->text('most_repeated_query')->nullable();
+            $table->text('url')->nullable();
+            $table->string('environment', 64)->index();
+            $table->json('context')->nullable();
+            $table->timestamp('created_at')->nullable()->index();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(config('budgie.store.table', 'budgie_breaches'));
+    }
+};
