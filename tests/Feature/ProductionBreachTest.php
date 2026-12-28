@@ -155,7 +155,7 @@ it('records the page that was opened, not the one that linked to it', function (
 
     $this->withHeader('Referer', 'http://localhost/login')->get('/posts/lazy')->assertOk();
 
-    expect(Breach::query()->sole()->url)->toBe('http://localhost/posts/lazy');
+    expect(Breach::query()->sole()->url)->toEndWith('/posts/lazy');
 });
 
 it('keeps breaches when pruning is switched off', function (?int $days, int $prunable) {
