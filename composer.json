@@ -1,0 +1,82 @@
+{
+    "name": "usamamuneerchaudhary/budgie",
+    "description": "Stop your Laravel app getting slower or noisier. Budgets for queries, logs, exceptions and API calls, checked in your tests and in production. Works with Livewire and Filament.",
+    "keywords": ["usamamuneerchaudhary", "laravel", "livewire", "filament", "filament-plugin", "performance", "performance-budget", "regression-testing", "n-plus-one", "query-count", "budgie"],
+    "homepage": "https://github.com/usamamuneerchaudhary/budgie",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Usama Muneer",
+            "email": "hello@usamamuneer.me",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/usamamuneerchaudhary/budgie/issues",
+        "source": "https://github.com/usamamuneerchaudhary/budgie"
+    },
+    "require": {
+        "php": "^8.3",
+        "illuminate/console": "^11.0|^12.0|^13.0",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/database": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/queue": "^11.0|^12.0|^13.0",
+        "illuminate/routing": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "suggest": {
+        "livewire/livewire": "^3.6|^4.0 - Budgets on Livewire components and actions (Filament pages included)",
+        "filament/filament": "^4.0|^5.0 - Budgie dashboard widgets and default page budgets for Filament panels"
+    },
+    "require-dev": {
+        "filament/filament": "^4.0|^5.0",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "livewire/livewire": "^3.6|^4.0",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "usamamuneerchaudhary/laravel-slipway": "^1.12"
+    },
+    "autoload": {
+        "psr-4": {
+            "Usamamuneerchaudhary\\Budgie\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Usamamuneerchaudhary\\Budgie\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Usamamuneerchaudhary\\Budgie\\BudgieServiceProvider"
+            ],
+            "aliases": {
+                "Budgie": "Usamamuneerchaudhary\\Budgie\\Facades\\Budgie"
+            }
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "format": "vendor/bin/pint",
+        "analyse": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+        "post-autoload-dump": [
+            "@php vendor/bin/testbench package:discover --ansi"
+        ],
+        "slipway:compile": "vendor/bin/testbench slipway:compile",
+        "slipway:check": "vendor/bin/testbench slipway:check"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
