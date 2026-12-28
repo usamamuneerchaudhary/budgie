@@ -22,6 +22,9 @@ final class BaselineRecorder
 
     private static bool $registered = false;
 
+    /**
+     * Keep the highest value seen per metric for the target of a report.
+     */
     public static function observe(string $path, Report $report): void
     {
         $values = [];
@@ -45,6 +48,8 @@ final class BaselineRecorder
     }
 
     /**
+     * Everything observed so far that has not been written yet.
+     *
      * @return array<string, array<string, array<string, int>>>
      */
     public static function observed(): array

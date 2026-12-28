@@ -10,6 +10,8 @@ use Usamamuneerchaudhary\Budgie\Report;
 final class BudgetExceededException extends RuntimeException
 {
     /**
+     * Build the message from the summary of every breach.
+     *
      * @param  list<Report>  $others  further breaches from the same request
      */
     public function __construct(public readonly Report $report, public readonly array $others = [])
@@ -24,6 +26,8 @@ final class BudgetExceededException extends RuntimeException
     }
 
     /**
+     * Combine the breaches of one request into a single exception.
+     *
      * @param  non-empty-list<self>  $exceptions
      */
     public static function fromMany(array $exceptions): self

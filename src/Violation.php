@@ -6,6 +6,9 @@ namespace Usamamuneerchaudhary\Budgie;
 
 final readonly class Violation
 {
+    /**
+     * Describe one limit that was exceeded.
+     */
     public function __construct(
         public string $metric,
         public int $limit,
@@ -15,16 +18,25 @@ final readonly class Violation
         public ?string $origin = null,
     ) {}
 
+    /**
+     * Whether the limit came from a recorded baseline.
+     */
     public function fromBaseline(): bool
     {
         return $this->baseline !== null;
     }
 
+    /**
+     * How far over the limit the scope went.
+     */
     public function overBy(): int|float
     {
         return $this->actual - $this->limit;
     }
 
+    /**
+     * The violation as readable text, with its detail and location when known.
+     */
     public function describe(): string
     {
         $unit = $this->metric === 'ms' ? 'ms' : '';
@@ -45,6 +57,8 @@ final readonly class Violation
     }
 
     /**
+     * The violation as an array, as stored with a breach.
+     *
      * @return array{metric: string, limit: int, actual: int|float, detail: string|null, baseline: int|null, origin: string|null}
      */
     public function toArray(): array

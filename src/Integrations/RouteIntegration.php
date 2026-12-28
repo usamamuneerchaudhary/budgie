@@ -32,6 +32,9 @@ final class RouteIntegration
     /** @var WeakMap<Request, true> */
     private WeakMap $handling;
 
+    /**
+     * Create the integration that meters HTTP requests.
+     */
     public function __construct(
         private readonly BudgieManager $budgie,
         private readonly Config $config,
@@ -67,6 +70,9 @@ final class RouteIntegration
         });
     }
 
+    /**
+     * Start metering a request when its route has a budget.
+     */
     public function start(Route $route, Request $request): void
     {
         if (! $this->budgie->enabled() || isset($this->meters[$request])) {
@@ -90,6 +96,9 @@ final class RouteIntegration
         }
     }
 
+    /**
+     * Stop metering a request and enforce the budget of its route.
+     */
     public function finish(Request $request): void
     {
         // Livewire meters live for one request at most; drop any left behind by an exception.
@@ -144,6 +153,8 @@ final class RouteIntegration
     }
 
     /**
+     * The controller class and method behind a route, or nulls for a closure.
+     *
      * @return array{0: class-string|null, 1: string|null}
      */
     public static function controllerOf(Route $route): array
@@ -165,6 +176,9 @@ final class RouteIntegration
         return [$class, $method];
     }
 
+    /**
+     * The name budgets and baselines are keyed by, e.g. "GET /orders (OrderController@index)".
+     */
     public static function describe(Route $route): string
     {
         $verb = collect($route->methods())->reject(static fn (string $verb): bool => $verb === 'HEAD')->implode('|');
@@ -174,6 +188,9 @@ final class RouteIntegration
         return sprintf('%s /%s (%s)', $verb, ltrim($route->uri(), '/'), $action);
     }
 
+    /**
+     * Whether a class is a Livewire component.
+     */
     public static function isLivewireComponent(string $class): bool
     {
         return class_exists('Livewire\\Component') && is_subclass_of($class, 'Livewire\\Component');
@@ -205,6 +222,9 @@ final class RouteIntegration
         return is_string($file) && Str::contains($file, DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR);
     }
 
+    /**
+     * Whether the URI or name of a route is listed in budgie.except.routes.
+     */
     public static function isExcluded(Route $route, Config $config): bool
     {
         /** @var list<string> $patterns */

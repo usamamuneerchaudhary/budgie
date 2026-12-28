@@ -23,6 +23,9 @@ class BudgieStatsWidget extends StatsOverviewWidget
 
     protected ?string $description = 'Performance budget breaches recorded in this environment.';
 
+    /**
+     * Breaches in the last day, targets over budget this week and the worst offender.
+     */
     protected function getStats(): array
     {
         $last24h = $this->breaches()->where('created_at', '>=', now()->subDay())->count();

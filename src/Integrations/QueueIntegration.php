@@ -24,11 +24,17 @@ final class QueueIntegration
     /** @var WeakMap<Job, Meter> */
     private WeakMap $meters;
 
+    /**
+     * Create the integration that meters queued jobs.
+     */
     public function __construct(private readonly BudgieManager $budgie)
     {
         $this->meters = new WeakMap;
     }
 
+    /**
+     * Listen for jobs starting, finishing and failing.
+     */
     public function register(Dispatcher $events): void
     {
         $events->listen(JobProcessing::class, function (JobProcessing $event): void {
@@ -44,6 +50,9 @@ final class QueueIntegration
         });
     }
 
+    /**
+     * Start metering a job when it has a budget.
+     */
     public function start(Job $job): void
     {
         if (! $this->budgie->enabled()) {
@@ -67,6 +76,9 @@ final class QueueIntegration
         }
     }
 
+    /**
+     * Stop metering a job and enforce its budget.
+     */
     public function finish(Job $job): void
     {
         $meter = $this->meters[$job] ?? null;
@@ -77,6 +89,9 @@ final class QueueIntegration
         }
     }
 
+    /**
+     * Drop the meter of a job that failed, without enforcing its budget.
+     */
     public function discard(Job $job): void
     {
         $meter = $this->meters[$job] ?? null;

@@ -25,6 +25,9 @@ final class BudgetResolver
     /** @var list<Closure(class-string, ScopeKind): ?Budget> */
     private array $defaultResolvers = [];
 
+    /**
+     * Read the default budgets from the given config.
+     */
     public function __construct(private readonly Config $config) {}
 
     /**
@@ -93,6 +96,9 @@ final class BudgetResolver
             || ($method !== null && $this->methodAttribute($class, $method) !== null);
     }
 
+    /**
+     * The default budget for a kind of scope from budgie.defaults, if any.
+     */
     public function configDefault(ScopeKind $kind): ?Budget
     {
         $key = $kind->defaultsKey();
@@ -113,6 +119,8 @@ final class BudgetResolver
     }
 
     /**
+     * The budget from #[Budgie] on a class, layered on top of those on its parents.
+     *
      * @param  class-string  $class
      */
     public function classAttribute(string $class): ?Budget
@@ -144,6 +152,8 @@ final class BudgetResolver
     }
 
     /**
+     * The budget from #[Budgie] on a method, if it has one.
+     *
      * @param  class-string  $class
      */
     public function methodAttribute(string $class, string $method): ?Budget
@@ -163,6 +173,9 @@ final class BudgetResolver
         return $this->attributeCache[$key] = $attribute?->newInstance()->toBudget();
     }
 
+    /**
+     * Forget the attributes read so far.
+     */
     public function flush(): void
     {
         $this->attributeCache = [];

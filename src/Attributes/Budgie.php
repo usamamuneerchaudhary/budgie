@@ -31,6 +31,9 @@ use Usamamuneerchaudhary\Budgie\Budget;
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_METHOD)]
 final readonly class Budgie
 {
+    /**
+     * Declare the limits. Any limit left out is held to its recorded baseline.
+     */
     public function __construct(
         public ?int $queries = null,
         public ?int $duplicates = null,
@@ -41,6 +44,9 @@ final readonly class Budgie
         public ?int $events = null,
     ) {}
 
+    /**
+     * Turn the declared limits into a budget.
+     */
     public function toBudget(): Budget
     {
         return Budget::make($this->queries, $this->duplicates, $this->ms, $this->http, $this->logs, $this->exceptions, $this->events);

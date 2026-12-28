@@ -40,11 +40,17 @@ class Breach extends Model
 
     protected $guarded = [];
 
+    /**
+     * The table set in budgie.store.table.
+     */
     public function getTable(): string
     {
         return (string) config('budgie.store.table', 'budgie_breaches');
     }
 
+    /**
+     * The connection set in budgie.store.connection, or the default one.
+     */
     public function getConnectionName(): ?string
     {
         /** @var string|null $connection */
@@ -53,6 +59,9 @@ class Breach extends Model
         return $connection ?? parent::getConnectionName();
     }
 
+    /**
+     * Save the breach described by a report.
+     */
     public static function fromReport(Report $report, string $environment): self
     {
         $context = $report->context;
@@ -124,6 +133,9 @@ class Breach extends Model
         return static::query()->where('created_at', '<', now()->subDays($days));
     }
 
+    /**
+     * The attribute casts.
+     */
     protected function casts(): array
     {
         return [

@@ -42,6 +42,8 @@ final class Meter
     private ?Report $report = null;
 
     /**
+     * Start the clock for a scope.
+     *
      * @param  array<string, mixed>  $context
      */
     public function __construct(
@@ -92,16 +94,25 @@ final class Meter
         }
     }
 
+    /**
+     * Count an outgoing HTTP request.
+     */
     public function recordHttp(): void
     {
         $this->record('http');
     }
 
+    /**
+     * Whether the meter has stopped counting.
+     */
     public function isStopped(): bool
     {
         return $this->report !== null;
     }
 
+    /**
+     * Stop counting and return the report. Later calls return the same one.
+     */
     public function stop(): Report
     {
         if ($this->report !== null) {

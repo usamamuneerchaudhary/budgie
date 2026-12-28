@@ -11,6 +11,9 @@ namespace Usamamuneerchaudhary\Budgie\Support;
  */
 final class QueryShape
 {
+    /**
+     * The shape of a SQL statement, with its values replaced by placeholders.
+     */
     public static function of(string $sql): string
     {
         $shape = strtolower(trim($sql));

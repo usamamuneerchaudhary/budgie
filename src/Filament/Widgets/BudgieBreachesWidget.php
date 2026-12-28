@@ -20,6 +20,9 @@ class BudgieBreachesWidget extends TableWidget
 
     protected int|string|array $columnSpan = 'full';
 
+    /**
+     * List the recorded breaches, newest first, filtered to this environment by default.
+     */
     public function table(Table $table): Table
     {
         return $table

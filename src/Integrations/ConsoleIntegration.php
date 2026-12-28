@@ -25,12 +25,18 @@ final class ConsoleIntegration
     /** @var list<array{name: string, meter: Meter|null}> */
     private array $stack = [];
 
+    /**
+     * Create the integration that meters Artisan commands.
+     */
     public function __construct(
         private readonly BudgieManager $budgie,
         private readonly Application $app,
         private readonly Config $config,
     ) {}
 
+    /**
+     * Listen for commands starting and finishing.
+     */
     public function register(Dispatcher $events): void
     {
         $events->listen(CommandStarting::class, function (CommandStarting $event): void {
@@ -42,6 +48,9 @@ final class ConsoleIntegration
         });
     }
 
+    /**
+     * Start metering a command when it has a budget.
+     */
     public function start(string $name): void
     {
         $meter = null;
@@ -59,6 +68,9 @@ final class ConsoleIntegration
         $this->stack[] = ['name' => $name, 'meter' => $meter];
     }
 
+    /**
+     * Enforce the budget of the command that finished, or drop its meter if it failed.
+     */
     public function finish(string $name, int $exitCode): void
     {
         $entry = array_pop($this->stack);
@@ -77,6 +89,8 @@ final class ConsoleIntegration
     }
 
     /**
+     * The class behind a command name, or null when it cannot be found.
+     *
      * @return class-string|null
      */
     private function classOf(string $name): ?string
@@ -94,6 +108,9 @@ final class ConsoleIntegration
         return is_object($command) ? $command::class : null;
     }
 
+    /**
+     * Whether a command is unnamed or listed in budgie.except.commands.
+     */
     private function isExcluded(string $name): bool
     {
         /** @var list<string> $patterns */

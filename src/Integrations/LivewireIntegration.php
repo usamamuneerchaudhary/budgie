@@ -26,16 +26,25 @@ final class LivewireIntegration
     /** @var WeakMap<Component, Meter> */
     private WeakMap $meters;
 
+    /**
+     * Create the integration that meters Livewire components and actions.
+     */
     public function __construct(private readonly BudgieManager $budgie)
     {
         $this->meters = new WeakMap;
     }
 
+    /**
+     * Whether Livewire is installed.
+     */
     public static function available(): bool
     {
         return class_exists(EventBus::class) && class_exists(Component::class);
     }
 
+    /**
+     * Hook into Livewire's component lifecycle and action calls.
+     */
     public function register(EventBus $bus): void
     {
         // "before" so the meter is running before mount()/hydrate()/the action execute;
@@ -57,6 +66,9 @@ final class LivewireIntegration
         });
     }
 
+    /**
+     * Start metering a component when it has a budget.
+     */
     public function startComponent(mixed $component): void
     {
         if (! $this->budgie->enabled() || ! $component instanceof Component || isset($this->meters[$component])) {
@@ -76,6 +88,9 @@ final class LivewireIntegration
         }
     }
 
+    /**
+     * Stop metering a component and enforce its budget.
+     */
     public function finishComponent(mixed $component): void
     {
         if (! $component instanceof Component) {
@@ -90,6 +105,9 @@ final class LivewireIntegration
         }
     }
 
+    /**
+     * Start metering an action. Returns the callback that enforces its budget once it has run.
+     */
     public function startAction(mixed $component, mixed $method): ?callable
     {
         if (! $this->budgie->enabled() || ! $component instanceof Component || ! is_string($method) || str_starts_with($method, '__')) {
@@ -139,6 +157,8 @@ final class LivewireIntegration
     }
 
     /**
+     * The component name and page URL to store with a breach.
+     *
      * @return array<string, mixed>
      */
     private static function context(Component $component): array

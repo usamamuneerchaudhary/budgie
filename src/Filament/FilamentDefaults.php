@@ -18,12 +18,17 @@ use Usamamuneerchaudhary\Budgie\Enums\ScopeKind;
  */
 final class FilamentDefaults
 {
+    /**
+     * Whether Filament is installed.
+     */
     public static function available(): bool
     {
         return class_exists(Filament::class) && class_exists(BasePage::class);
     }
 
     /**
+     * The default budget for a Filament page or widget, or null for any other class.
+     *
      * @param  class-string  $class
      */
     public static function resolve(string $class, ScopeKind $kind): ?Budget

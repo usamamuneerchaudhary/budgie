@@ -24,6 +24,9 @@ final class Origin implements Stringable
     /** @var array<string, string> name of a generated Livewire file, without extension => component name */
     private static array $components = [];
 
+    /**
+     * Point at a line in a file.
+     */
     public function __construct(public readonly string $file, public readonly int $line) {}
 
     /**

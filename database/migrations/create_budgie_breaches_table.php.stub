@@ -6,11 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * The connection set in budgie.store.connection.
+     */
     public function getConnection(): ?string
     {
         return config('budgie.store.connection');
     }
 
+    /**
+     * Create the table that breaches are stored in.
+     */
     public function up(): void
     {
         Schema::create(config('budgie.store.table', 'budgie_breaches'), function (Blueprint $table) {
@@ -34,6 +40,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Drop the breaches table.
+     */
     public function down(): void
     {
         Schema::dropIfExists(config('budgie.store.table', 'budgie_breaches'));

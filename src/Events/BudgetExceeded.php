@@ -15,5 +15,8 @@ final class BudgetExceeded
 {
     use Dispatchable;
 
+    /**
+     * Carry the report of the scope that went over budget.
+     */
     public function __construct(public readonly Report $report) {}
 }

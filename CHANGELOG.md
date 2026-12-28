@@ -2,7 +2,7 @@
 
 All notable changes to `budgie` will be documented in this file.
 
-## v1.0.0 - Unreleased
+## v1.0.0 - 28-12-2026
 
 First release.
 

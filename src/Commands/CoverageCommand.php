@@ -195,6 +195,8 @@ class CoverageCommand extends Command
     }
 
     /**
+     * Build one table row, and work out whether anything is enforced on it.
+     *
      * @return Row
      */
     private function row(BudgieManager $budgie, string $kind, string $label, string $target, ?Budget $budget, bool $declared): array
@@ -212,6 +214,8 @@ class CoverageCommand extends Command
     }
 
     /**
+     * The registered command name for each command class.
+     *
      * @return array<class-string, string>
      */
     private function commandNames(): array
@@ -305,12 +309,17 @@ class CoverageCommand extends Command
         return null;
     }
 
+    /**
+     * Whether to leave a route out because it is excluded or comes from a package.
+     */
     private function isFrameworkRoute(Route $route): bool
     {
         return RouteIntegration::isExcluded($route, $this->laravel['config']) || RouteIntegration::isVendorRoute($route);
     }
 
     /**
+     * Print the rows as a table, or only the uncovered ones with --uncovered.
+     *
      * @param  list<Row>  $rows
      */
     private function renderTable(array $rows): void

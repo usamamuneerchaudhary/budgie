@@ -46,6 +46,9 @@ final class BudgieManager
     /** @var list<string> */
     private array $frameworkTables = [];
 
+    /**
+     * Create the manager that meters scopes and enforces their budgets.
+     */
     public function __construct(
         private readonly Application $app,
         private readonly Config $config,
@@ -53,26 +56,41 @@ final class BudgieManager
         private readonly Baseline $baseline,
     ) {}
 
+    /**
+     * The recorded baseline that budgets are held to.
+     */
     public function baseline(): Baseline
     {
         return $this->baseline;
     }
 
+    /**
+     * The resolver that works out which budget applies to a piece of code.
+     */
     public function resolver(): BudgetResolver
     {
         return $this->resolver;
     }
 
+    /**
+     * Whether budgets are enforced right now.
+     */
     public function enabled(): bool
     {
         return $this->enabledOverride ?? (bool) $this->config->get('budgie.enabled', true);
     }
 
+    /**
+     * Switch budgets on, whatever the config says.
+     */
     public function enable(): void
     {
         $this->enabledOverride = true;
     }
 
+    /**
+     * Switch budgets off, whatever the config says.
+     */
     public function disable(): void
     {
         $this->enabledOverride = false;
@@ -268,6 +286,9 @@ final class BudgieManager
         return $reports;
     }
 
+    /**
+     * Count a query against every active scope, unless it is ignored.
+     */
     public function recordQuery(QueryExecuted $event): void
     {
         if ($this->paused || $this->meters === [] || ! $this->shouldCount($event)) {
@@ -311,12 +332,17 @@ final class BudgieManager
         return new PendingOrigin(static fn (): ?Origin => $exception === null ? Origin::current() : Origin::ofException($exception));
     }
 
+    /**
+     * Count an outgoing HTTP request against every active scope.
+     */
     public function recordHttp(): void
     {
         $this->record('http');
     }
 
     /**
+     * The meters that are running right now.
+     *
      * @return list<Meter>
      */
     public function activeMeters(): array
@@ -337,6 +363,9 @@ final class BudgieManager
         }
     }
 
+    /**
+     * Whether a breach throws. Defaults to true in tests and false everywhere else.
+     */
     public function shouldThrow(): bool
     {
         $throw = $this->config->get('budgie.throw');
@@ -344,6 +373,9 @@ final class BudgieManager
         return $throw === null ? $this->app->runningUnitTests() : (bool) $throw;
     }
 
+    /**
+     * Dispatch, log and store a breach, then throw it where breaches throw.
+     */
     private function handleBreach(Report $report): void
     {
         $this->quietly(function () use ($report): void {
@@ -418,6 +450,8 @@ final class BudgieManager
     }
 
     /**
+     * Start holding breaches back until the request has been handled.
+     *
      * @internal Called by the route integration when a request starts.
      */
     public function beginRequest(): void
@@ -456,6 +490,9 @@ final class BudgieManager
         throw BudgetExceededException::fromMany($pending);
     }
 
+    /**
+     * Write a breach to the configured log channel.
+     */
     private function log(Report $report): void
     {
         if (! $this->config->get('budgie.log.enabled', true)) {
@@ -469,6 +506,9 @@ final class BudgieManager
         Log::channel($channel)->log($level, $report->summary(), $report->toArray());
     }
 
+    /**
+     * Save a breach to the database when storing is enabled.
+     */
     private function store(Report $report): void
     {
         if (! $this->config->get('budgie.store.enabled', false)) {
@@ -478,6 +518,9 @@ final class BudgieManager
         Breach::fromReport($report, $this->app->environment());
     }
 
+    /**
+     * Whether sampling picks this scope. Tests always measure everything.
+     */
     private function sampled(): bool
     {
         if ($this->app->runningUnitTests()) {
@@ -493,6 +536,9 @@ final class BudgieManager
         return $rate > 0.0 && (mt_rand() / mt_getrandmax()) < $rate;
     }
 
+    /**
+     * Whether a query counts, going by its connection, Laravel's own tables and the ignore list.
+     */
     private function shouldCount(QueryExecuted $event): bool
     {
         /** @var list<string>|null $connections */
@@ -529,6 +575,9 @@ final class BudgieManager
         return $meter;
     }
 
+    /**
+     * Stop feeding a meter.
+     */
     private function forget(Meter $meter): void
     {
         unset($this->meters[spl_object_id($meter)]);

@@ -15,6 +15,8 @@ final readonly class Budget
     public const METRICS = ['queries', 'duplicates', 'ms', 'http', 'logs', 'exceptions', 'events'];
 
     /**
+     * Create a budget. Throws when a limit is negative.
+     *
      * @param  array<string, int>  $baselines  metric => recorded baseline, for limits that came from a baseline
      */
     public function __construct(
@@ -34,6 +36,9 @@ final readonly class Budget
         }
     }
 
+    /**
+     * Create a budget from individual limits.
+     */
     public static function make(
         ?int $queries = null,
         ?int $duplicates = null,
@@ -47,6 +52,8 @@ final readonly class Budget
     }
 
     /**
+     * Create a budget from an array of limits, or null when it sets none.
+     *
      * @param  array<string, mixed>|null  $limits
      */
     public static function fromArray(?array $limits): ?self
@@ -95,22 +102,33 @@ final readonly class Budget
         return self::fromLimits($own + $filled, array_intersect_key($baselines, $filled));
     }
 
+    /**
+     * Whether the limit for a metric came from a recorded baseline.
+     */
     public function fromBaseline(string $metric): bool
     {
         return array_key_exists($metric, $this->baselines);
     }
 
+    /**
+     * The limit for a metric, or null when it has none.
+     */
     public function limit(string $metric): ?int
     {
         return $this->toArray()[$metric] ?? null;
     }
 
+    /**
+     * Whether no limit is set at all.
+     */
     public function isEmpty(): bool
     {
         return $this->toArray() === [];
     }
 
     /**
+     * The limits that are set, in display order.
+     *
      * @return array<string, int> metric => limit, for the limits that are set
      */
     public function toArray(): array
@@ -126,6 +144,9 @@ final readonly class Budget
         return $limits;
     }
 
+    /**
+     * The limits as readable text, e.g. "queries: 8, duplicates: 0".
+     */
     public function describe(): string
     {
         if ($this->isEmpty()) {
@@ -140,6 +161,8 @@ final readonly class Budget
     }
 
     /**
+     * Create a budget from limits keyed by metric.
+     *
      * @param  array<string, int|null>  $limits
      * @param  array<string, int>  $baselines
      */

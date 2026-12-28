@@ -23,6 +23,9 @@ use Usamamuneerchaudhary\Budgie\BudgieManager;
  */
 final class Budgie extends Facade
 {
+    /**
+     * The container binding behind the facade.
+     */
     protected static function getFacadeAccessor(): string
     {
         return BudgieManager::class;

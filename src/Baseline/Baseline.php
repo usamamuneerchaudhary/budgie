@@ -20,29 +20,43 @@ use Usamamuneerchaudhary\Budgie\Exceptions\InvalidBaselineException;
 final class Baseline
 {
     /** Metrics a baseline can guard. Time is left out: it is too noisy to baseline. */
-    public const METRICS = ['queries', 'duplicates', 'http', 'logs', 'exceptions', 'events'];
+    public const array METRICS = ['queries', 'duplicates', 'http', 'logs', 'exceptions', 'events'];
 
-    /** @var array<string, array{mtime: int|false, targets: array<string, array<string, int>>}> */
+    /** @var array<string, arr`ay{mtime: int|false, targets: array<string, array<string, int>>}> */
     private static array $cache = [];
 
+    /**
+     * Read the baseline settings from the given config.
+     */
     public function __construct(private readonly Config $config) {}
 
+    /**
+     * Whether open limits are filled from the baseline.
+     */
     public function enabled(): bool
     {
         return (bool) $this->config->get('budgie.baseline.enabled', true);
     }
 
+    /**
+     * Whether this run records a new baseline instead of enforcing the old one.
+     */
     public function recording(): bool
     {
         return (bool) $this->config->get('budgie.baseline.record', false);
     }
 
+    /**
+     * The full path of the baseline file.
+     */
     public function path(): string
     {
         return (string) $this->config->get('budgie.baseline.path', base_path('budgie-baseline.json'));
     }
 
     /**
+     * The recorded values of one target, or null when it was never recorded.
+     *
      * @return array<string, int>|null metric => recorded value
      */
     public function for(string $target): ?array
@@ -51,6 +65,8 @@ final class Baseline
     }
 
     /**
+     * Every recorded target, read again only when the file has changed.
+     *
      * @return array<string, array<string, int>>
      */
     public function targets(): array
@@ -95,6 +111,9 @@ final class Baseline
         return $budget->withBaseline($limits, $baselines);
     }
 
+    /**
+     * How far a metric may go over its baseline: the larger of the absolute and percentage allowance.
+     */
     public function tolerance(string $metric, int $baseline): int
     {
         $absolute = (int) $this->config->get("budgie.baseline.tolerance.{$metric}.absolute", 0);
@@ -142,6 +161,9 @@ final class Baseline
         return $data['targets'];
     }
 
+    /**
+     * Forget the baseline files read so far.
+     */
     public static function forgetCache(): void
     {
         self::$cache = [];

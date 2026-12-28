@@ -33,6 +33,9 @@ use Usamamuneerchaudhary\Budgie\Integrations\RouteIntegration;
 
 class BudgieServiceProvider extends PackageServiceProvider
 {
+    /**
+     * Register the config file, migration and coverage command.
+     */
     public function configurePackage(Package $package): void
     {
         $package
@@ -42,6 +45,9 @@ class BudgieServiceProvider extends PackageServiceProvider
             ->hasCommand(CoverageCommand::class);
     }
 
+    /**
+     * Bind the shared services as singletons.
+     */
     public function packageRegistered(): void
     {
         $this->app->singleton(BudgetResolver::class);
@@ -141,6 +147,9 @@ class BudgieServiceProvider extends PackageServiceProvider
         }
     }
 
+    /**
+     * Add the Route::...->budgie() macro.
+     */
     private function registerRouteMacro(): void
     {
         if (Route::hasMacro('budgie')) {

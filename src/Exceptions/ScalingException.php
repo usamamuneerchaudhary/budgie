@@ -15,6 +15,8 @@ use Usamamuneerchaudhary\Budgie\Report;
 final class ScalingException extends RuntimeException
 {
     /**
+     * Build a message showing how the query count grew with each data size.
+     *
      * @param  non-empty-array<int, Report>  $reports  data size => what the code spent at that size
      */
     public function __construct(public readonly string $target, public readonly array $reports, public readonly int $tolerance = 0)

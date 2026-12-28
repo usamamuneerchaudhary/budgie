@@ -31,17 +31,26 @@ final class BudgiePlugin implements Plugin
 
     private bool $dashboardWidgets = true;
 
+    /**
+     * Create the plugin, ready to configure on a panel.
+     */
     public static function make(): static
     {
         return app(self::class);
     }
 
+    /**
+     * The plugin as configured on the current panel.
+     */
     public static function get(): static
     {
         /** @var static */
         return filament(app(self::class)->getId());
     }
 
+    /**
+     * The id the plugin is registered under.
+     */
     public function getId(): string
     {
         return 'budgie';
@@ -101,21 +110,33 @@ final class BudgiePlugin implements Plugin
         return (bool) $this->evaluate($this->authorized);
     }
 
+    /**
+     * The default budget for pages, or null when none is set.
+     */
     public function getPageBudget(): ?Budget
     {
         return $this->pageBudget;
     }
 
+    /**
+     * The default budget for widgets, or null when none is set.
+     */
     public function getWidgetBudget(): ?Budget
     {
         return $this->widgetBudget;
     }
 
+    /**
+     * Whether the Budgie widgets are switched on for this panel.
+     */
     public function hasDashboardWidgets(): bool
     {
         return $this->dashboardWidgets;
     }
 
+    /**
+     * Add the widgets to the panel when they are switched on and breaches are stored.
+     */
     public function register(Panel $panel): void
     {
         if ($this->dashboardWidgets && config('budgie.store.enabled', false)) {
@@ -126,5 +147,8 @@ final class BudgiePlugin implements Plugin
         }
     }
 
+    /**
+     * Nothing to boot. Required by the Filament plugin contract.
+     */
     public function boot(Panel $panel): void {}
 }

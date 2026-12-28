@@ -13,6 +13,9 @@ enum ScopeKind: string
     case Command = 'command';
     case Manual = 'manual';
 
+    /**
+     * The name shown in messages, tables and widgets.
+     */
     public function label(): string
     {
         return match ($this) {

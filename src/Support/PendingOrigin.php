@@ -17,6 +17,8 @@ final class PendingOrigin
     private ?Origin $origin = null;
 
     /**
+     * Hold on to the lookup without running it.
+     *
      * @param  Closure(): ?Origin  $resolver
      */
     public function __construct(private readonly Closure $resolver) {}

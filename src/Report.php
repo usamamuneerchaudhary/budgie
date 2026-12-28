@@ -14,6 +14,8 @@ use Usamamuneerchaudhary\Budgie\Support\Origin;
 final readonly class Report
 {
     /**
+     * Hold what a scope spent, along with the budget it had.
+     *
      * @param  array<string, int>  $shapes  query shape => times it ran, most repeated first
      * @param  array<string, mixed>  $context
      * @param  array<string, int>  $activity  other monitored activity: cache, mail, notifications, jobs
@@ -49,6 +51,8 @@ final readonly class Report
     }
 
     /**
+     * What the events estimate is made of.
+     *
      * @return array<string, int> what the events estimate is made of, non-zero parts only
      */
     public function eventBreakdown(): array
@@ -87,6 +91,9 @@ final readonly class Report
         return $this->shapes === [] ? 0 : max(0, max($this->shapes) - 1);
     }
 
+    /**
+     * The shape of the query that ran most often, or null when none ran.
+     */
     public function mostRepeatedQuery(): ?string
     {
         $shape = array_key_first($this->shapes);
@@ -95,6 +102,8 @@ final readonly class Report
     }
 
     /**
+     * Every limit that was exceeded, with what is behind it.
+     *
      * @return list<Violation>
      */
     public function violations(): array
@@ -168,16 +177,25 @@ final readonly class Report
         };
     }
 
+    /**
+     * Whether the scope stayed within its budget.
+     */
     public function passed(): bool
     {
         return $this->violations() === [];
     }
 
+    /**
+     * Whether the scope went over its budget.
+     */
     public function failed(): bool
     {
         return ! $this->passed();
     }
 
+    /**
+     * The full failure message, with one entry per violation.
+     */
     public function summary(): string
     {
         $lines = ["Budgie: {$this->kind->label()} [{$this->target}] went over budget"];
@@ -196,6 +214,8 @@ final readonly class Report
     }
 
     /**
+     * The report as an array, used as log context.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array
