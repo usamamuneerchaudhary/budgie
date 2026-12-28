@@ -437,7 +437,7 @@ Main options in `config/budgie.php`:
 | `throw` | `null` | `null` throws in tests only. Set `true`/`false` to force (`BUDGIE_THROW`) |
 | `trace` | `true` | Name the file and line behind a breach (`BUDGIE_TRACE`) |
 | `baseline.enabled` | `true` | Enforce recorded baselines (`BUDGIE_BASELINE`) |
-| `baseline.record` | `false` | Record baselines on this run (`BUDGIE_RECORD`) |
+| `baseline.record` | `false` | Record baselines on this test run (`BUDGIE_RECORD`) |
 | `baseline.path` | `budgie-baseline.json` | Where the baseline file lives |
 | `baseline.tolerance.*` | queries and logs `max(2, 10%)`, events `max(5, 10%)`; duplicates, http and exceptions exact | How much worse than the baseline is allowed |
 | `sample_rate` | `1.0` | Fraction of scopes checked outside tests |
