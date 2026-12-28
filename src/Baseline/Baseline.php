@@ -22,7 +22,7 @@ final class Baseline
     /** Metrics a baseline can guard. Time is left out: it is too noisy to baseline. */
     public const array METRICS = ['queries', 'duplicates', 'http', 'logs', 'exceptions', 'events'];
 
-    /** @var array<string, arr`ay{mtime: int|false, targets: array<string, array<string, int>>}> */
+    /** @var array<string, array{mtime: int|false, targets: array<string, array<string, int>>}> */
     private static array $cache = [];
 
     /**
