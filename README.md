@@ -183,6 +183,7 @@ BUDGIE_RECORD=true vendor/bin/pest --filter=Orders   # refresh only what these t
 
 - **What gets recorded.** Every budgeted target (anything with `#[Budgie]`, a `->budgie()` route, or a config or panel default) that ran during the suite. Budgie keeps the highest value seen across all tests.
 - **Partial runs are safe.** Targets a run didn't touch keep their existing entries.
+- **Set `BUDGIE_RECORD` on the command line, not in `.env`.** Left in `.env`, every test run records a new baseline instead of checking against it. Outside of tests it does nothing.
 - **Run recording without `--parallel`.** Parallel workers would each write their own view of the same targets.
 - **Recording doesn't enforce baselines**, so you can always re-record. Fixed limits like `duplicates: 0` are still enforced while recording.
 - **Tolerance.** By default, queries may go up to the baseline plus `max(2, 10%)`. Duplicates and HTTP calls must stay at their baseline exactly. You can change this in `budgie.baseline.tolerance`.

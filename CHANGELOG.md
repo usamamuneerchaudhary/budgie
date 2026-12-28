@@ -2,6 +2,12 @@
 
 All notable changes to `budgie` will be documented in this file.
 
+## v1.0.1 - 28-12-2026
+
+- Fixed: a breach on the first load of a Livewire component or Filament page was recorded with the URL of the page before it, for example the login page
+- Fixed: `BUDGIE_RECORD=true` left in `.env` switched baselines off outside of tests and overwrote the baseline file with whatever the app was doing. Recording now only happens in tests
+- Fixed: a typo in a PHPDoc type that failed static analysis
+
 ## v1.0.0 - 28-12-2026
 
 First release.

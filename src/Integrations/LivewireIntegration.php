@@ -157,14 +157,16 @@ final class LivewireIntegration
     }
 
     /**
-     * The component name and page URL to store with a breach.
+     * The component name and page URL to store with a breach. An update is sent
+     * to Livewire's own endpoint, so its page is the referer. On the first
+     * render the referer is the page before this one.
      *
      * @return array<string, mixed>
      */
     private static function context(Component $component): array
     {
         $request = request();
-        $referer = $request->headers->get('referer');
+        $referer = $request->hasHeader('X-Livewire') ? $request->headers->get('referer') : null;
 
         return [
             'component' => $component->getName(),

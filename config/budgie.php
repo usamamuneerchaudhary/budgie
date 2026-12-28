@@ -78,6 +78,10 @@ return [
     |
     |   BUDGIE_RECORD=true vendor/bin/pest
     |
+    | Set BUDGIE_RECORD on the command line like this, not in .env: while it is
+    | on, tests record the baseline instead of enforcing it. It does nothing
+    | outside of tests.
+    |
     | Commit the file. Baselines guard queries, duplicates, http, logs,
     | exceptions and events; time is too noisy to baseline, so `ms` only
     | applies when you set it yourself.

@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use Usamamuneerchaudhary\Budgie\Baseline\Baseline;
 use Usamamuneerchaudhary\Budgie\Baseline\BaselineRecorder;
+use Usamamuneerchaudhary\Budgie\Events\BudgetExceeded;
 use Usamamuneerchaudhary\Budgie\Exceptions\BudgetExceededException;
 use Usamamuneerchaudhary\Budgie\Exceptions\InvalidBaselineException;
 use Usamamuneerchaudhary\Budgie\Tests\Fixtures\Http\BaselineController;
@@ -103,6 +105,18 @@ it('does not enforce baselines while recording, but still enforces fixed limits'
     $this->get('/baseline')->assertOk();
 
     expect(fn () => $this->get('/baseline/strict'))->toThrow(BudgetExceededException::class);
+});
+
+it('never records outside of tests, and keeps enforcing the baseline', function () {
+    Event::fake([BudgetExceeded::class]);
+    config()->set('budgie.baseline.record', true);
+    writeBaseline([INDEX => ['queries' => 1, 'duplicates' => 0, 'http' => 0]]);
+    $this->app['env'] = 'production';
+
+    $this->get('/baseline')->assertOk();
+
+    expect(recordedBaseline()['targets'])->toBe([INDEX => ['queries' => 1, 'duplicates' => 0, 'http' => 0]]);
+    Event::assertDispatched(BudgetExceeded::class);
 });
 
 it('keeps the highest value seen and leaves targets it did not run alone', function () {

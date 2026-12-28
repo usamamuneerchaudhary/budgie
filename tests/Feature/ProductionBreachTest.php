@@ -13,6 +13,7 @@ use Livewire\Livewire;
 use Usamamuneerchaudhary\Budgie\Events\BudgetExceeded;
 use Usamamuneerchaudhary\Budgie\Models\Breach;
 use Usamamuneerchaudhary\Budgie\Tests\Fixtures\Http\PostController;
+use Usamamuneerchaudhary\Budgie\Tests\Fixtures\Livewire\LazyPostList;
 use Usamamuneerchaudhary\Budgie\Tests\Fixtures\Livewire\PostList;
 use Usamamuneerchaudhary\Budgie\Tests\Fixtures\Models\Post;
 
@@ -132,13 +133,29 @@ it('never stores or logs secrets from the url', function () {
         ->and($logged)->toBe([$breach->url]);
 });
 
-it('never stores secrets from the page a Livewire update came from', function () {
+it('records the page a Livewire update came from, without its secrets', function () {
     $this->seedPosts(5);
 
-    Livewire::withHeaders(['Referer' => 'http://localhost/invite?token=hunter2'])
-        ->test(PostList::class, ['eager' => false]);
+    $page = Livewire::test(PostList::class);
+
+    $this->withHeaders(['X-Livewire' => 'true', 'Referer' => 'http://localhost/invite?token=hunter2'])
+        ->postJson(Livewire::getUpdateUri(), ['components' => [
+            ['snapshot' => json_encode($page->snapshot), 'updates' => ['eager' => false], 'calls' => []],
+        ]])
+        ->assertOk();
 
     expect(Breach::query()->sole()->url)->toBe('http://localhost/invite');
+});
+
+it('records the page that was opened, not the one that linked to it', function () {
+    $this->seedPosts(5);
+    config()->set('livewire.component_layout', 'components.layouts.app');
+    app('view')->addLocation(__DIR__.'/../Fixtures/views');
+    Route::get('/posts/lazy', LazyPostList::class);
+
+    $this->withHeader('Referer', 'http://localhost/login')->get('/posts/lazy')->assertOk();
+
+    expect(Breach::query()->sole()->url)->toBe('http://localhost/posts/lazy');
 });
 
 it('keeps breaches when pruning is switched off', function (?int $days, int $prunable) {

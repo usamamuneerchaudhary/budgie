@@ -40,10 +40,12 @@ final class Baseline
 
     /**
      * Whether this run records a new baseline instead of enforcing the old one.
+     * Only ever true in tests, so a BUDGIE_RECORD left in .env cannot switch the
+     * baseline off, or overwrite it, while the app is being used.
      */
     public function recording(): bool
     {
-        return (bool) $this->config->get('budgie.baseline.record', false);
+        return app()->runningUnitTests() && (bool) $this->config->get('budgie.baseline.record', false);
     }
 
     /**
